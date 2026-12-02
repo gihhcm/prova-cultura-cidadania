@@ -64,6 +64,7 @@
       <div class="campo">
         <label for="gabarito">Gabarito (opcional, 12 letras)</label>
         <input id="gabarito" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ex.: ABCDEABCDEAB">
+        <span id="gab-estado" class="ajuda" aria-live="polite"></span>
       </div>
       <span class="espaco"></span>
       <button class="btn" id="btn-excel" type="button">Baixar Excel</button>
@@ -110,7 +111,6 @@
   </div>
 </dialog>
 
-<script src="vendor/exceljs.min.js"></script>
 <script type="module" src="painel.js"></script>
 </body>
 </html>

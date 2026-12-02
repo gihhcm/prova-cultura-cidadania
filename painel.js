@@ -195,7 +195,42 @@ function abrirDetalhe(uid) {
 
 /* ---------- Excel ---------- */
 
+function carregarScript(src) {
+  return new Promise((ok, falha) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { s.remove(); falha(new Error(src)); };
+    document.head.appendChild(s);
+  });
+}
+
+async function garantirExcelJS() {
+  if (window.ExcelJS) return true;
+  const origens = [
+    "exceljs.min.js",
+    "vendor/exceljs.min.js",
+    "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",
+  ];
+  for (const o of origens) {
+    try { await carregarScript(o); if (window.ExcelJS) return true; } catch (_) {}
+  }
+  return false;
+}
+
+function atualizarEstadoGabarito() {
+  const el = $("#gab-estado");
+  if (!el) return;
+  const n = $("#gabarito").value.length;
+  el.textContent = n === 0 ? "" : n === 12 ? "Gabarito ativo: correção ligada." : `Faltam ${12 - n} letras para ligar a correção.`;
+}
+
 async function baixarExcel() {
+  if (!(await garantirExcelJS())) {
+    alert("Não consegui carregar o gerador de Excel. Confira se o arquivo exceljs.min.js está no GitHub e tente de novo.");
+    return;
+  }
   const gab = gabaritoValido();
   const lista = [...sessoes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const wb = new ExcelJS.Workbook();
@@ -391,10 +426,12 @@ async function comecarAssinatura() {
 async function iniciar() {
   if (!B.configurado) return mostrar("tela-config");
 
-  $("#gabarito").value = localStorage.getItem("gabarito-prova") || "";
+  try { $("#gabarito").value = localStorage.getItem("gabarito-prova") || ""; } catch (_) {}
+  atualizarEstadoGabarito();
   $("#gabarito").addEventListener("input", () => {
     $("#gabarito").value = $("#gabarito").value.toUpperCase().replace(/[^A-E]/g, "");
     try { localStorage.setItem("gabarito-prova", $("#gabarito").value); } catch (_) {}
+    atualizarEstadoGabarito();
     desenhar();
     if ($("#dlg-det").open && detalheUid) {
       const s = sessoes.find((x) => x.uid === detalheUid);
