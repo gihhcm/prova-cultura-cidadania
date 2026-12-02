@@ -108,6 +108,22 @@ export async function enviar(uid, { respostas, rascunho, redacaoFinal }) {
   });
 }
 
+/* ---------- Abertura da prova ---------- */
+
+export async function observarAbertura(onMudou, onErro) {
+  const { db, F } = await init();
+  return F.onSnapshot(
+    F.doc(db, "config", "prova"),
+    (snap) => onMudou(snap.exists() && snap.data().aberta === true),
+    onErro
+  );
+}
+
+export async function definirAbertura(aberta) {
+  const { db, F } = await init();
+  await F.setDoc(F.doc(db, "config", "prova"), { aberta: !!aberta, atualizadoEm: F.serverTimestamp() });
+}
+
 /* ---------- Professora ---------- */
 
 export async function professoraObservar(cb) {

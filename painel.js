@@ -3,13 +3,16 @@ import { QUESTOES } from "./questoes.js";
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
-const LIMITE_SEM_SINAL = 90 * 1000;
+const LIMITE_SEM_SINAL = 150 * 1000;
 
 let sessoes = [];
 let conhecidos = null;
 let ordem = { campo: "entrada", dir: -1 };
 let cancelar = null;
 let detalheUid = null;
+let cancelarAbertura = null;
+let abertaAgora = null;
+let timerConfirma = null;
 
 function mostrar(id) {
   for (const t of ["tela-config", "tela-login", "tela-painel"]) $("#" + t).hidden = t !== id;
@@ -41,6 +44,16 @@ function respondidas(s) {
   return { n, redacao: s.redacaoFinal.trim().length > 0 };
 }
 
+function gabaritoValido() {
+  const g = $("#gabarito").value.trim().toUpperCase();
+  return /^[A-E]{12}$/.test(g) ? g : null;
+}
+
+function acertos(s, gab) {
+  if (!gab) return null;
+  return QUESTOES.filter((q, i) => s.respostas[q.n] === gab[i]).length;
+}
+
 /* ---------- tabela ---------- */
 
 function ordenar(lista) {
@@ -51,6 +64,7 @@ function ordenar(lista) {
     entrada: (s) => s.entrada || 0,
     saidas: (s) => s.saidas,
     bloqueios: (s) => s.bloqueios,
+    acertos: (s) => { const a = acertos(s, gabaritoValido()); return a === null ? -1 : a; },
   }[campo];
   return [...lista].sort((a, b) => {
     const x = chave(a), y = chave(b);
@@ -73,6 +87,11 @@ function desenhar(novos = new Set()) {
   $("#t-online").textContent = online;
   $("#t-enviaram").textContent = enviaram;
   $("#t-sem").textContent = sem;
+  const gab = gabaritoValido();
+  const enviadas = sessoes.filter((s) => s.status === "enviada");
+  $("#t-media").textContent = gab && enviadas.length
+    ? (enviadas.reduce((t, s) => t + acertos(s, gab), 0) / enviadas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 })
+    : "-";
   $("#vazio").hidden = visiveis.length > 0;
   $("#vazio").textContent = sessoes.length ? "Nenhum estudante com esse nome." : "Ninguém entrou ainda. Esta lista atualiza sozinha.";
 
@@ -101,6 +120,7 @@ function desenhar(novos = new Set()) {
       cel(fmtHora(s.entrada)),
       cel(s.status === "enviada" ? `enviou às ${fmtHora(s.finalizadoEm)}` : relativo(s.ultimaAtividade)),
       cel(`${r.n}/12${r.redacao ? " + redação" : ""}`, "num"),
+      cel(gab ? `${acertos(s, gab)}/12` : "-", "num"),
       cel(String(s.saidas), "num"),
       cel(String(s.bloqueios), "num")
     );
@@ -118,21 +138,33 @@ function desenhar(novos = new Set()) {
 
 /* ---------- detalhe ---------- */
 
-function abrirDetalhe(uid) {
-  const s = sessoes.find((x) => x.uid === uid);
-  if (!s) return;
-  detalheUid = uid;
+function preencherDetalhe(s) {
+  const gab = gabaritoValido();
+  const ac = acertos(s, gab);
   $("#det-titulo").textContent = s.nome;
-  $("#det-meta").textContent = `${situacao(s).texto}. Entrou em ${fmtDataHora(s.entrada)}${s.finalizadoEm ? ". Enviou em " + fmtDataHora(s.finalizadoEm) : ""}.`;
+  $("#det-meta").textContent =
+    `${situacao(s).texto}. Entrou em ${fmtDataHora(s.entrada)}${s.finalizadoEm ? ". Enviou em " + fmtDataHora(s.finalizadoEm) : ""}.` +
+    (gab ? ` Acertos: ${ac} de 12.` : " Digite o gabarito na tela principal para ver a correção.");
   const g = $("#det-grade");
   g.textContent = "";
-  for (const q of QUESTOES) {
+  QUESTOES.forEach((q, i) => {
     const d = document.createElement("div");
+    const resp = s.respostas[q.n] || "";
     d.innerHTML = "<small></small><b></b>";
     d.querySelector("small").textContent = pad(q.n);
-    d.querySelector("b").textContent = s.respostas[q.n] || "";
+    d.querySelector("b").textContent = resp;
+    if (gab) {
+      if (!resp) d.className = "branco";
+      else if (resp === gab[i]) d.className = "certa";
+      else {
+        d.className = "errada";
+        const em = document.createElement("em");
+        em.textContent = "gab. " + gab[i];
+        d.append(em);
+      }
+    }
     g.append(d);
-  }
+  });
   $("#det-rascunho").textContent = s.rascunho || "(em branco)";
   $("#det-final").textContent = s.redacaoFinal || "(em branco)";
   const ev = $("#det-eventos");
@@ -148,6 +180,13 @@ function abrirDetalhe(uid) {
     li.textContent = e;
     ev.append(li);
   }
+}
+
+function abrirDetalhe(uid) {
+  const s = sessoes.find((x) => x.uid === uid);
+  if (!s) return;
+  detalheUid = uid;
+  preencherDetalhe(s);
   const rem = $("#det-remover");
   rem.textContent = "Remover registro";
   rem.dataset.confirma = "";
@@ -155,11 +194,6 @@ function abrirDetalhe(uid) {
 }
 
 /* ---------- Excel ---------- */
-
-function gabaritoValido() {
-  const g = $("#gabarito").value.trim().toUpperCase();
-  return /^[A-E]{12}$/.test(g) ? g : null;
-}
 
 async function baixarExcel() {
   const gab = gabaritoValido();
@@ -271,9 +305,67 @@ async function baixarExcel() {
   }, 2000);
 }
 
+/* ---------- abrir e encerrar ---------- */
+
+function desenharAbertura() {
+  const est = $("#ab-estado");
+  const btn = $("#btn-abertura");
+  clearTimeout(timerConfirma);
+  if (abertaAgora === null) {
+    est.className = "sit sem-sinal";
+    est.textContent = "Verificando…";
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  btn.dataset.confirma = "";
+  if (abertaAgora) {
+    est.className = "sit online";
+    est.textContent = "Prova aberta";
+    btn.textContent = "Encerrar prova";
+    btn.className = "btn peq perigo";
+    $("#ab-ajuda").textContent = "Quem tem o link consegue entrar e enviar. Ao encerrar, ninguém mais entra nem envia, e as respostas já salvas ficam registradas.";
+  } else {
+    est.className = "sit sem-sinal";
+    est.textContent = "Prova fechada";
+    btn.textContent = "Abrir prova";
+    btn.className = "btn peq";
+    $("#ab-ajuda").textContent = "Ninguém consegue entrar. Abra quando for começar. Baixe o Excel depois de encerrar.";
+  }
+}
+
+async function alternarAbertura() {
+  const btn = $("#btn-abertura");
+  if (abertaAgora && !btn.dataset.confirma) {
+    btn.dataset.confirma = "1";
+    btn.textContent = "Confirmar encerramento";
+    timerConfirma = setTimeout(desenharAbertura, 6000);
+    return;
+  }
+  btn.disabled = true;
+  try {
+    await B.definirAbertura(!abertaAgora);
+  } catch (e) {
+    $("#ab-ajuda").textContent = "Não foi possível alterar. Confira se as regras do Firestore foram publicadas com a versão nova.";
+    btn.disabled = false;
+  }
+}
+
 /* ---------- fluxo ---------- */
 
 async function comecarAssinatura() {
+  if (cancelarAbertura) cancelarAbertura();
+  abertaAgora = null;
+  desenharAbertura();
+  cancelarAbertura = await B.observarAbertura(
+    (a) => {
+      abertaAgora = a;
+      desenharAbertura();
+    },
+    () => {
+      $("#ab-estado").textContent = "Sem permissão";
+    }
+  );
   if (cancelar) cancelar();
   conhecidos = null;
   cancelar = await B.assinarSessoes(
@@ -303,7 +395,13 @@ async function iniciar() {
   $("#gabarito").addEventListener("input", () => {
     $("#gabarito").value = $("#gabarito").value.toUpperCase().replace(/[^A-E]/g, "");
     try { localStorage.setItem("gabarito-prova", $("#gabarito").value); } catch (_) {}
+    desenhar();
+    if ($("#dlg-det").open && detalheUid) {
+      const s = sessoes.find((x) => x.uid === detalheUid);
+      if (s) preencherDetalhe(s);
+    }
   });
+  $("#btn-abertura").addEventListener("click", alternarAbertura);
   $("#busca").addEventListener("input", () => desenhar());
   $("#btn-excel").addEventListener("click", () => baixarExcel());
   $("#btn-sair").addEventListener("click", () => B.professoraSair());
@@ -346,6 +444,8 @@ async function iniciar() {
     } else {
       if (cancelar) cancelar();
       cancelar = null;
+      if (cancelarAbertura) cancelarAbertura();
+      cancelarAbertura = null;
       mostrar("tela-login");
     }
   });

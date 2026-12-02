@@ -6,7 +6,7 @@ service cloud.firestore {
     function professora() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'password'
-        && request.auth.token.email == 'COLOQUE_AQUI_O_SEU_EMAIL';
+        && request.auth.token.email == 'giselly.mondardo@unifebe.edu.br';
     }
 
     function dono(uid) {
@@ -15,11 +15,23 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
 
+    // A prova só aceita entradas e alterações enquanto estiver aberta no painel.
+    function aberta() {
+      return exists(/databases/$(database)/documents/config/prova)
+        && get(/databases/$(database)/documents/config/prova).data.aberta == true;
+    }
+
+    match /config/prova {
+      allow read: if request.auth != null;
+      allow write: if professora();
+    }
+
     match /sessoes/{uid} {
       // Cada estudante só enxerga o próprio registro. Você enxerga todos.
       allow read: if professora() || dono(uid);
 
-      allow create: if dono(uid)
+      allow create: if aberta()
+        && dono(uid)
         && request.resource.data.status == 'em_andamento'
         && request.resource.data.nome is string
         && request.resource.data.nome.size() >= 3
@@ -27,7 +39,8 @@ service cloud.firestore {
         && request.resource.data.entrada == request.time;
 
       // Depois de enviada, a prova não pode mais ser alterada.
-      allow update: if dono(uid)
+      allow update: if aberta()
+        && dono(uid)
         && resource.data.status == 'em_andamento'
         && request.resource.data.nome == resource.data.nome
         && request.resource.data.entrada == resource.data.entrada

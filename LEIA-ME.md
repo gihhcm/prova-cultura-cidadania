@@ -26,6 +26,7 @@ Esses valores podem ficar visíveis no GitHub. Quem protege os dados são as reg
 
 ## Parte 3. Teste antes de aplicar (3 minutos)
 
+0. No painel, clique em **Abrir prova**. Enquanto estiver fechada, ninguém consegue entrar.
 1. Abra o link dos estudantes numa **janela anônima**, entre como "Teste Teste", responda duas questões, escreva algo na redação.
 2. Abra o painel em **outro navegador** (ou outra janela anônima), entre com seu e-mail e senha. Você deve ver "Teste Teste" como **Na prova**.
 3. Tente colar algo na redação e troque de aba. O painel deve mostrar as saídas e as tentativas bloqueadas.
@@ -34,10 +35,11 @@ Esses valores podem ficar visíveis no GitHub. Quem protege os dados são as reg
 
 ## No dia da prova
 
+- Clique em **Abrir prova** no painel só quando for começar. Ao terminar, clique em **Encerrar prova**: ninguém mais entra nem envia, e quem ainda estava escrevendo vê o aviso de prova encerrada. Baixe o Excel depois de encerrar.
 - Passe o link dos estudantes só na hora. As questões ficam no código da página, então quem tiver o endereço consegue abrir.
 - Peça que usem o mesmo navegador do início ao fim. Se a página recarregar, eles entram de novo e continuam de onde pararam.
-- No painel, **Sem sinal** quer dizer que o aparelho não envia nada há mais de 90 segundos (internet caiu, tampa fechada, aba congelada). Não significa que saiu da prova.
-- O campo **Gabarito** do painel é opcional. Se você digitar as 12 letras, o Excel traz a coluna de acertos e pinta as células de verde e vermelho. O gabarito fica só no seu navegador e não vai para o GitHub.
+- No painel, **Sem sinal** quer dizer que o aparelho não envia nada há mais de 2 minutos e meio (internet caiu, tampa fechada, aba congelada). Não significa que saiu da prova.
+- O campo **Gabarito** do painel é opcional. Se você digitar as 12 letras, a lista mostra os acertos de cada estudante e a média da turma, e ao clicar num nome as respostas aparecem em verde (certas) e vermelho (erradas). O Excel traz a mesma correção. O gabarito fica só no seu navegador e não vai para o GitHub. A redação você corrige à parte.
 
 ## O que sai no Excel
 

@@ -22,12 +22,16 @@ const S = {
   timerSalvar: null,
   timerBeat: null,
   timerFlush: null,
+  encerrada: false,
+  aberta: null,
+  telaAtual: "tela-carregando",
 };
 
 /* ---------- utilidades de tela ---------- */
 
 function mostrar(id) {
-  for (const t of ["tela-config", "tela-carregando", "tela-entrada", "tela-prova", "tela-fim"]) {
+  S.telaAtual = id;
+  for (const t of ["tela-config", "tela-carregando", "tela-fechada", "tela-entrada", "tela-prova", "tela-fim"]) {
     $("#" + t).hidden = t !== id;
   }
   window.scrollTo(0, 0);
@@ -425,7 +429,7 @@ function abrirProva() {
   atualizarContagem();
   pedirTelaCheia();
   clearInterval(S.timerBeat);
-  S.timerBeat = setInterval(salvarAgora, 30000);
+  S.timerBeat = setInterval(salvarAgora, 60000);
 }
 
 async function entrar(e) {
@@ -522,7 +526,7 @@ async function confirmarEnvio() {
     erro.textContent = "Não foi possível enviar. Tente de novo. Se persistir, chame a professora sem fechar a página.";
     btn.disabled = false;
     btn.textContent = "Enviar agora";
-    S.timerBeat = setInterval(salvarAgora, 30000);
+    S.timerBeat = setInterval(salvarAgora, 60000);
   }
 }
 
@@ -532,6 +536,41 @@ function renderFim(s) {
   $("#fim-hora").textContent = quando.toLocaleString("pt-BR");
   $("#fim-codigo").textContent = (S.uid || "").slice(0, 6).toUpperCase();
   mostrar("tela-fim");
+}
+
+function mostrarFechada() {
+  $("#fechada-titulo").textContent = S.sessao ? "Prova encerrada" : "Prova ainda não aberta";
+  $("#fechada-texto").textContent = S.sessao
+    ? "A professora encerrou a prova. As respostas que já tinham sido salvas ficaram registradas."
+    : "Aguarde a orientação da professora. Esta página muda sozinha quando a prova for aberta.";
+  mostrar("tela-fechada");
+}
+
+function encerradaPelaProfessora() {
+  S.ativa = false;
+  S.encerrada = true;
+  clearTimeout(S.timerSalvar);
+  clearInterval(S.timerBeat);
+  document.body.classList.remove("prova-ativa", "fora");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if ($("#dlg-enviar").open) $("#dlg-enviar").close();
+  $("#fechada-titulo").textContent = "Prova encerrada";
+  $("#fechada-texto").textContent =
+    "A professora encerrou a prova. As respostas que já tinham sido salvas ficaram registradas. Avise a professora se precisar.";
+  mostrar("tela-fechada");
+}
+
+function aoMudarAbertura(aberta) {
+  S.aberta = aberta;
+  if (S.encerrada) return;
+  if (S.ativa) {
+    if (!aberta) encerradaPelaProfessora();
+    return;
+  }
+  const t = S.telaAtual;
+  if (t === "tela-fim") return;
+  if (aberta && (t === "tela-carregando" || t === "tela-fechada")) mostrar("tela-entrada");
+  else if (!aberta && (t === "tela-carregando" || t === "tela-entrada")) mostrarFechada();
 }
 
 async function iniciar() {
@@ -556,7 +595,10 @@ async function iniciar() {
       $("#btn-entrar").textContent = "Continuar a prova";
       document.querySelector("#form-entrada h2").textContent = "Você já entrou";
     }
-    mostrar("tela-entrada");
+    await B.observarAbertura(aoMudarAbertura, () => {
+      $("#msg-carregando").textContent = "Não foi possível verificar se a prova está aberta. Recarregue a página.";
+      mostrar("tela-carregando");
+    });
   } catch (err) {
     $("#msg-carregando").textContent =
       "Não foi possível conectar. Verifique sua internet e recarregue a página. Se continuar, avise a professora.";

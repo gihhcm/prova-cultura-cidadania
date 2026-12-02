@@ -47,7 +47,14 @@
       <div><dt>Na prova agora</dt><dd id="t-online">0</dd></div>
       <div><dt>Enviaram</dt><dd id="t-enviaram">0</dd></div>
       <div><dt>Sem sinal</dt><dd id="t-sem">0</dd></div>
+      <div><dt>Média de acertos</dt><dd id="t-media">-</dd></div>
     </dl>
+
+    <div class="abertura">
+      <span id="ab-estado" class="sit sem-sinal">Verificando…</span>
+      <button class="btn peq" id="btn-abertura" type="button" disabled>Abrir prova</button>
+      <span class="ajuda" id="ab-ajuda"></span>
+    </div>
 
     <div class="barra">
       <div class="campo">
@@ -61,7 +68,7 @@
       <span class="espaco"></span>
       <button class="btn" id="btn-excel" type="button">Baixar Excel</button>
     </div>
-    <p class="ajuda" style="margin-bottom:1rem">O gabarito digitado aqui fica só neste navegador e é usado apenas para calcular os acertos no Excel.</p>
+    <p class="ajuda" style="margin-bottom:1rem">O gabarito digitado aqui fica só neste navegador. Ele corrige as questões objetivas na tela e no Excel. A redação você corrige à parte.</p>
 
     <div class="tabela-wrap">
       <table>
@@ -72,6 +79,7 @@
             <th><button type="button" data-ord="entrada">Entrou às</button></th>
             <th>Última atividade</th>
             <th class="num">Respondidas</th>
+            <th class="num"><button type="button" data-ord="acertos">Acertos</button></th>
             <th class="num"><button type="button" data-ord="saidas">Saídas da aba</button></th>
             <th class="num"><button type="button" data-ord="bloqueios">Cópia/cola bloqueada</button></th>
           </tr>
