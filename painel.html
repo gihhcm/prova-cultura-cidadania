@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel da prova | Cultura e Cidadania</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="tela-config" class="login-painel" hidden>
+  <h1>Prova ainda não configurada</h1>
+  <p>Cole os dados do Firebase em <code>firebase-config.js</code>. O passo a passo está no <code>LEIA-ME.md</code>.</p>
+</main>
+
+<main id="tela-login" class="login-painel" hidden>
+  <h1>Painel da professora</h1>
+  <form id="form-login">
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+    </div>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit" id="btn-login">Entrar</button>
+    <p id="erro-login" class="erro" role="alert"></p>
+  </form>
+  <p class="ajuda">Use um navegador diferente do que os estudantes usam, ou uma janela anônima.</p>
+</main>
+
+<div id="tela-painel" hidden>
+  <header class="painel-topo">
+    <div class="interno">
+      <h1>Cultura e Cidadania: avaliação final</h1>
+      <button class="btn sec peq" id="btn-sair" type="button">Sair</button>
+    </div>
+  </header>
+  <main class="painel-main">
+    <dl class="totais" aria-live="polite">
+      <div><dt>Entraram</dt><dd id="t-entraram">0</dd></div>
+      <div><dt>Na prova agora</dt><dd id="t-online">0</dd></div>
+      <div><dt>Enviaram</dt><dd id="t-enviaram">0</dd></div>
+      <div><dt>Sem sinal</dt><dd id="t-sem">0</dd></div>
+    </dl>
+
+    <div class="barra">
+      <div class="campo">
+        <label for="busca">Buscar estudante</label>
+        <input id="busca" type="search" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="gabarito">Gabarito (opcional, 12 letras)</label>
+        <input id="gabarito" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ex.: ABCDEABCDEAB">
+      </div>
+      <span class="espaco"></span>
+      <button class="btn" id="btn-excel" type="button">Baixar Excel</button>
+    </div>
+    <p class="ajuda" style="margin-bottom:1rem">O gabarito digitado aqui fica só neste navegador e é usado apenas para calcular os acertos no Excel.</p>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-ord="nome">Estudante</button></th>
+            <th><button type="button" data-ord="sit">Situação</button></th>
+            <th><button type="button" data-ord="entrada">Entrou às</button></th>
+            <th>Última atividade</th>
+            <th class="num">Respondidas</th>
+            <th class="num"><button type="button" data-ord="saidas">Saídas da aba</button></th>
+            <th class="num"><button type="button" data-ord="bloqueios">Cópia/cola bloqueada</button></th>
+          </tr>
+        </thead>
+        <tbody id="corpo"></tbody>
+      </table>
+      <p id="vazio" class="vazio">Ninguém entrou ainda. Esta lista atualiza sozinha.</p>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-det">
+  <div class="dentro">
+    <h2 id="det-titulo"></h2>
+    <p id="det-meta" class="ajuda"></p>
+    <h3>Respostas</h3>
+    <div id="det-grade" class="detalhe-grade"></div>
+    <h3>Rascunho</h3>
+    <pre class="texto" id="det-rascunho"></pre>
+    <h3>Versão final</h3>
+    <pre class="texto" id="det-final"></pre>
+    <h3>Ocorrências</h3>
+    <ul class="lista-eventos" id="det-eventos"></ul>
+    <div class="acoes">
+      <button class="btn sec peq" id="det-remover" type="button">Remover registro</button>
+      <button class="btn peq" id="det-fechar" type="button">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="vendor/exceljs.min.js"></script>
+<script type="module" src="painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Avaliação Final | Cultura e Cidadania</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. Projeto ainda não configurado -->
+<main id="tela-config" class="tela-centro" hidden>
+  <div class="miolo">
+    <h1>Prova ainda não configurada</h1>
+    <p>Falta colar os dados do Firebase no arquivo <code>firebase-config.js</code>. O passo a passo está no <code>LEIA-ME.md</code>.</p>
+  </div>
+</main>
+
+<!-- 2. Carregando / erro de conexão -->
+<main id="tela-carregando" class="tela-centro">
+  <div class="miolo"><p id="msg-carregando">Conectando…</p></div>
+</main>
+
+<!-- 3. Entrada com nome -->
+<main id="tela-entrada" class="entrada" hidden>
+  <section class="lado-texto">
+    <p class="instituicao">
+      <strong>Centro Universitário de Brusque</strong>
+      Cursos de Direito, Psicologia e Fisioterapia<br>
+      Professora Giselly Cristini Mondardo Brandalise
+    </p>
+    <h1>Avaliação final</h1>
+    <p class="componente">Cultura e Cidadania</p>
+    <p class="regras-titulo">Antes de começar</p>
+    <ul class="regras">
+      <li>Copiar, colar, arrastar texto e imprimir estão bloqueados. Cada tentativa fica registrada.</li>
+      <li>Se você sair desta janela ou trocar de aba, a prova fica borrada e a saída é registrada com o tempo fora.</li>
+      <li>Suas respostas são salvas automaticamente enquanto você faz a prova. Se a página recarregar, entre com o mesmo navegador para continuar.</li>
+      <li>Depois de enviar, não é possível alterar nada.</li>
+    </ul>
+  </section>
+  <section class="lado-form">
+    <form id="form-entrada" novalidate>
+      <h2>Identifique-se</h2>
+      <div class="campo">
+        <label for="nome">Nome completo</label>
+        <input id="nome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
+        <p class="ajuda">Escreva como consta na lista de chamada.</p>
+      </div>
+      <label class="aceite" for="aceite">
+        <input id="aceite" type="checkbox">
+        <span>Li as regras e concordo em fazer a prova nestas condições.</span>
+      </label>
+      <button id="btn-entrar" class="btn" type="submit">Entrar na prova</button>
+      <p id="erro-entrada" class="erro" role="alert"></p>
+    </form>
+  </section>
+</main>
+
+<!-- 4. Prova -->
+<div id="tela-prova" hidden>
+  <div id="faixa-fs" class="faixa-fs" hidden>Você saiu da tela cheia. <button class="btn peq sec" id="btn-fs" type="button">Voltar para tela cheia</button></div>
+  <header class="topo">
+    <div class="interno">
+      <div class="inst">
+        <strong>Centro Universitário de Brusque</strong><br>
+        Cursos de Direito, Psicologia e Fisioterapia<br>
+        Cultura e Cidadania<br>
+        Profa. Giselly Cristini Mondardo Brandalise
+      </div>
+      <div class="ident">
+        <div>Acadêmico(a): <b id="top-nome"></b></div>
+        <div>Data: <b id="top-data"></b></div>
+        <div id="estado-salvo" class="estado-salvo" aria-live="polite">Respostas salvas automaticamente</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="conteudo">
+      <h1 class="titulo-prova">Avaliação final</h1>
+      <p class="sub-prova">Marque uma alternativa em cada uma das 12 questões e responda à questão 13 por escrito. Boa prova!</p>
+      <form id="form-prova" onsubmit="return false">
+        <div id="questoes"></div>
+        <section class="redacao" id="q-13" aria-labelledby="t-13">
+          <div class="q-num" id="t-13">13</div>
+          <div class="corpo">
+            <p class="caso" id="red-caso"></p>
+            <p class="instr" id="red-instr"></p>
+            <ol id="red-itens"></ol>
+            <div class="area">
+              <label for="rascunho">Rascunho</label>
+              <textarea id="rascunho" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false"></textarea>
+              <p class="contagem" id="c-rascunho"></p>
+            </div>
+            <div class="area">
+              <label for="final">Versão final</label>
+              <textarea id="final" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false"></textarea>
+              <p class="contagem" id="c-final"></p>
+            </div>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <aside class="gabarito" aria-label="Gabarito">
+      <h2>Gabarito</h2>
+      <p class="prog" id="prog" aria-live="polite"></p>
+      <ul class="g-grade" id="g-grade"></ul>
+      <button id="btn-enviar" class="btn" type="button">Enviar prova</button>
+    </aside>
+  </div>
+  <div class="cobertura" aria-live="assertive">Volte para a janela da prova para continuar. A saída foi registrada.</div>
+</div>
+
+<!-- 5. Prova enviada -->
+<main id="tela-fim" class="tela-centro" hidden>
+  <div class="miolo">
+    <h1>Prova enviada</h1>
+    <p id="fim-nome"></p>
+    <div class="comprovante">
+      <p>Enviada em <b id="fim-hora"></b></p>
+      <p>Código de conferência <b id="fim-codigo"></b></p>
+    </div>
+    <p>Você já pode fechar esta página.</p>
+  </div>
+</main>
+
+<dialog id="dlg-enviar">
+  <div class="dentro">
+    <h2>Enviar a prova?</h2>
+    <div id="dlg-pendencias"></div>
+    <p>Depois de enviar, você não poderá alterar nenhuma resposta.</p>
+    <p id="dlg-erro" class="erro" role="alert"></p>
+    <div class="acoes">
+      <button class="btn sec" id="dlg-voltar" type="button">Voltar para a prova</button>
+      <button class="btn" id="dlg-confirmar" type="button">Enviar agora</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<script type="module" src="prova.js"></script>
+</body>
+</html>

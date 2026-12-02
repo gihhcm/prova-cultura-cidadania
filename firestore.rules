@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Troque pelo e-mail que você vai usar para entrar no painel.
+    function professora() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email == 'COLOQUE_AQUI_O_SEU_EMAIL';
+    }
+
+    function dono(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    match /sessoes/{uid} {
+      // Cada estudante só enxerga o próprio registro. Você enxerga todos.
+      allow read: if professora() || dono(uid);
+
+      allow create: if dono(uid)
+        && request.resource.data.status == 'em_andamento'
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 3
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.entrada == request.time;
+
+      // Depois de enviada, a prova não pode mais ser alterada.
+      allow update: if dono(uid)
+        && resource.data.status == 'em_andamento'
+        && request.resource.data.nome == resource.data.nome
+        && request.resource.data.entrada == resource.data.entrada
+        && request.resource.data.status in ['em_andamento', 'enviada']
+        && request.resource.data.rascunho.size() <= 10000
+        && request.resource.data.redacaoFinal.size() <= 10000
+        && request.resource.data.eventos.size() <= 300;
+
+      allow delete: if professora();
+    }
+  }
+}
