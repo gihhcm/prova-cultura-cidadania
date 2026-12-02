@@ -227,6 +227,15 @@ function atualizarEstadoGabarito() {
 }
 
 async function baixarExcel() {
+  try {
+    await gerarExcel();
+  } catch (e) {
+    console.error(e);
+    alert("Não foi possível gerar o Excel. Mensagem do navegador: " + (e && e.message ? e.message : e));
+  }
+}
+
+async function gerarExcel() {
   if (!(await garantirExcelJS())) {
     alert("Não consegui carregar o gerador de Excel. Confira se o arquivo exceljs.min.js está no GitHub e tente de novo.");
     return;
