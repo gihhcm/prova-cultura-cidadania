@@ -214,3 +214,5 @@ pre.texto { white-space: pre-wrap; font-family: var(--serifa); background: #f5f7
 .detalhe-grade div.errada { background: #f8d9d3; border-color: var(--alerta); }
 .detalhe-grade div.branco { background: #eef1f5; }
 .detalhe-grade em { display: block; font-style: normal; font-size: .7rem; color: var(--alerta); }
+
+.marca { position: fixed; inset: 0; z-index: 45; pointer-events: none; background-repeat: repeat; }
